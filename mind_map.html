@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Mapping & Notes - Virtual Mind</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        .dark-mode {
+            --primary: #4cc9f0;
+            --secondary: #4895ef;
+            --light: #121212;
+            --dark: #f8f9fa;
+            --light-gray: #2d2d2d;
+            --gray: #adb5bd;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* Header Styles */
+        
+        header {
+            background-color: var(--light);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #d81159;
+            transform: translateY(-2px);
+        }
+        
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        /* Page Header */
+        
+        .page-header {
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        /* Mind Map & Notes Container */
+        
+        .mindmap-notes-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+            min-height: 600px;
+        }
+        /* Notes Sidebar */
+        
+        .notes-sidebar {
+            flex: 0 0 300px;
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .notes-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .notes-search {
+            margin-bottom: 20px;
+        }
+        
+        .notes-search input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--light-gray);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .notes-list {
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        
+        .note-item {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+        
+        .note-item:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .note-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            border-left-color: var(--primary);
+        }
+        
+        .note-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .note-preview {
+            font-size: 0.9rem;
+            color: var(--gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .note-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .add-note-btn {
+            width: 100%;
+            margin-top: 15px;
+            text-align: center;
+        }
+        /* Mind Map Canvas */
+        
+        .mindmap-canvas {
+            flex: 1;
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .canvas-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .canvas-content {
+            height: 500px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: auto;
+            background: #f9f9f9;
+        }
+        /* Note Editor */
+        
+        .note-editor {
+            flex: 1;
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .note-title-input {
+            width: 100%;
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 10px;
+            border: none;
+            border-bottom: 2px solid var(--light-gray);
+            margin-bottom: 15px;
+            background: transparent;
+            color: var(--dark);
+        }
+        
+        .note-title-input:focus {
+            outline: none;
+            border-bottom-color: var(--primary);
+        }
+        
+        .note-content {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--light);
+            resize: none;
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            min-height: 400px;
+            line-height: 1.8;
+            transition: var(--transition);
+        }
+        
+        .note-content:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        /* Footer */
+        
+        footer {
+            background-color: var(--light);
+            padding: 50px 0 20px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column ul li a {
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--primary);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--light-gray);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+            color: var(--gray);
+        }
+        /* Dark Mode Toggle */
+        
+        .dark-mode-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--box-shadow);
+            z-index: 999;
+            transition: var(--transition);
+        }
+        /* Responsive Styles */
+        
+        @media (max-width: 992px) {
+            .mindmap-notes-container {
+                flex-direction: column;
+            }
+            .notes-sidebar {
+                flex: 0 0 auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links,
+            .auth-buttons {
+                display: none;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+        /* Mind Map Node Styles */
+        
+        .node {
+            position: absolute;
+            min-width: 120px;
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: move;
+            user-select: none;
+            border: 2px solid #ddd;
+            transition: all 0.2s ease;
+        }
+        
+        .node:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .node.selected {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+        }
+        
+        .node.central {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .node.primary {
+            background-color: #4cc9f0;
+            color: white;
+        }
+        
+        .node.secondary {
+            background-color: #f9c74f;
+            color: #333;
+        }
+        
+        .node.tertiary {
+            background-color: #f94144;
+            color: white;
+        }
+        
+        .connection {
+            position: absolute;
+            background-color: #999;
+            transform-origin: 0 0;
+        }
+        
+        .node-content {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Virtual Mind</span>
+                </a>
+                <div class="nav-links">
+                    <a href="index.html">Home</a>
+                    <a href="#features">Features</a>
+                    <a href="about.html">About</a>
+                    <a href="mind_map.html" class="active">Mind Maps</a>
+                </div>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="#" class="btn btn-primary">Get Started</a>
+                </div>
+                <div class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Mind Mapping & Notes</h1>
+            <p>Visualize your thoughts, connect ideas, and organize information in a way that makes sense to you.</p>
+        </div>
+    </section>
+
+    <!-- Mind Map & Notes Section -->
+    <section class="mindmap-section">
+        <div class="container">
+            <div class="mindmap-notes-container">
+                <!-- Notes Sidebar -->
+                <div class="notes-sidebar">
+                    <div class="notes-header">
+                        <h2>Your Notes</h2>
+                        <i class="fas fa-ellipsis-v"></i>
+                    </div>
+                    <div class="notes-search">
+                        <input type="text" placeholder="Search notes...">
+                    </div>
+                    <div class="notes-list">
+                        <div class="note-item active">
+                            <div class="note-title">
+                                <span>Project Planning</span>
+                                <i class="fas fa-map-pin"></i>
+                            </div>
+                            <div class="note-preview">Ideas for the new website redesign and content strategy</div>
+                            <div class="note-date">Today, 10:30 AM</div>
+                        </div>
+                        <div class="note-item">
+                            <div class="note-title">
+                                <span>Meeting Notes</span>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <div class="note-preview">Action items from team meeting on Q3 goals</div>
+                            <div class="note-date">Yesterday, 3:45 PM</div>
+                        </div>
+                        <div class="note-item">
+                            <div class="note-title">
+                                <span>Learning Resources</span>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <div class="note-preview">Helpful articles and tutorials for React development</div>
+                            <div class="note-date">Aug 12, 2023</div>
+                        </div>
+                        <div class="note-item">
+                            <div class="note-title">
+                                <span>Book Summary</span>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <div class="note-preview">Key takeaways from Atomic Habits by James Clear</div>
+                            <div class="note-date">Aug 5, 2023</div>
+                        </div>
+                        <div class="note-item">
+                            <div class="note-title">
+                                <span>Personal Goals</span>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <div class="note-preview">2023 goals and progress tracking</div>
+                            <div class="note-date">Jul 28, 2023</div>
+                        </div>
+                    </div>
+                    <div class="add-note-btn">
+                        <button class="btn btn-primary"><i class="fas fa-plus"></i> New Note</button>
+                    </div>
+                </div>
+
+                <!-- Mind Map Canvas -->
+                <div class="mindmap-canvas">
+                    <div class="canvas-header">
+                        <h2>Project Planning Mind Map</h2>
+                        <div class="canvas-actions">
+                            <button class="btn btn-outline"><i class="fas fa-plus"></i> Add Node</button>
+                            <button class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                        </div>
+                    </div>
+                    <div class="canvas-content" id="mindmap-container">
+                        <!-- Mind Map will be generated here by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Note Editor (initially hidden) -->
+                <div class="note-editor" style="display: none;">
+                    <div class="editor-header">
+                        <h2>Edit Note</h2>
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <input type="text" class="note-title-input" placeholder="Note Title" value="Project Planning">
+                    <textarea class="note-content" placeholder="Start typing your note here...">
+# Website Redesign Project
+
+## Goals
+- Improve user experience
+- Increase conversion rate by 25%
+- Modernize the design
+
+## Key Pages
+1. Homepage
+2. Product listing
+3. About us
+4. Contact
+
+## Timeline
+- Research: Aug 1-15
+- Design: Aug 16-30
+- Development: Sep 1-30
+- Testing: Oct 1-15
+- Launch: Oct 20
+
+## Team
+- Project Manager: Sarah
+- Designer: Mike
+- Developers: John, Lisa, Alex
+- QA: David
+
+## Resources
+- Budget: $15,000
+- Tools: Figma, React, Node.js
+                    </textarea>
+                    <div class="editor-actions">
+                        <button class="btn btn-outline">Cancel</button>
+                        <button class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Virtual Mind</h3>
+                    <p>Organize, Plan & Think Smarter with our AI-powered productivity platform.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="AI_chat.html">AI Chat Assistant</a></li>
+                        <li><a href="mind_map.html">Mind Mapping</a></li>
+                        <li><a href="features.html">Wellness Tools</a></li>
+                        <li><a href="features.html">Analytics</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Virtual Mind. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Dark Mode Toggle -->
+    <div class="dark-mode-toggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <script>
+        // Dark Mode Toggle
+        const darkModeToggle = document.querySelector('.dark-mode-toggle');
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+
+        // Simple Mind Map Implementation
+        const mindmapContainer = document.getElementById('mindmap-container');
+
+        // Create nodes for the mind map
+        const nodes = [{
+            id: 1,
+            content: "Website Redesign",
+            x: 400,
+            y: 250,
+            type: "central"
+        }, {
+            id: 2,
+            content: "Research",
+            x: 200,
+            y: 150,
+            type: "primary"
+        }, {
+            id: 3,
+            content: "Design",
+            x: 200,
+            y: 250,
+            type: "primary"
+        }, {
+            id: 4,
+            content: "Development",
+            x: 200,
+            y: 350,
+            type: "primary"
+        }, {
+            id: 5,
+            content: "Competitor Analysis",
+            x: 50,
+            y: 100,
+            type: "secondary"
+        }, {
+            id: 6,
+            content: "User Surveys",
+            x: 50,
+            y: 150,
+            type: "secondary"
+        }, {
+            id: 7,
+            content: "UI Design",
+            x: 50,
+            y: 250,
+            type: "secondary"
+        }, {
+            id: 8,
+            content: "UX Flow",
+            x: 50,
+            y: 300,
+            type: "secondary"
+        }, {
+            id: 9,
+            content: "Frontend",
+            x: 50,
+            y: 350,
+            type: "secondary"
+        }, {
+            id: 10,
+            content: "Backend",
+            x: 50,
+            y: 400,
+            type: "secondary"
+        }];
+
+        // Create connections between nodes
+        const connections = [{
+            from: 1,
+            to: 2
+        }, {
+            from: 1,
+            to: 3
+        }, {
+            from: 1,
+            to: 4
+        }, {
+            from: 2,
+            to: 5
+        }, {
+            from: 2,
+            to: 6
+        }, {
+            from: 3,
+            to: 7
+        }, {
+            from: 3,
+            to: 8
+        }, {
+            from: 4,
+            to: 9
+        }, {
+            from: 4,
+            to: 10
+        }];
+
+        // Draw connections
+        connections.forEach(conn => {
+            const fromNode = nodes.find(n => n.id === conn.from);
+            const toNode = nodes.find(n => n.id === conn.to);
+
+            if (fromNode && toNode) {
+                const line = document.createElement('div');
+                line.classList.add('connection');
+
+                const length = Math.sqrt(Math.pow(toNode.x - fromNode.x, 2) + Math.pow(toNode.y - fromNode.y, 2));
+                const angle = Math.atan2(toNode.y - fromNode.y, toNode.x - fromNode.x) * 180 / Math.PI;
+
+                line.style.width = `${length}px`;
+                line.style.height = '2px';
+                line.style.top = `${fromNode.y}px`;
+                line.style.left = `${fromNode.x}px`;
+                line.style.transform = `rotate(${angle}deg)`;
+
+                mindmapContainer.appendChild(line);
+            }
+        });
+
+        // Draw nodes
+        nodes.forEach(node => {
+            const nodeElement = document.createElement('div');
+            nodeElement.classList.add('node', node.type);
+            nodeElement.style.left = `${node.x - 60}px`;
+            nodeElement.style.top = `${node.y - 20}px`;
+            nodeElement.innerHTML = `<div class="node-content">${node.content}</div>`;
+
+            // Make nodes draggable
+            let isDragging = false;
+            let offsetX, offsetY;
+
+            nodeElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                offsetX = e.clientX - nodeElement.getBoundingClientRect().left;
+                offsetY = e.clientY - nodeElement.getBoundingClientRect().top;
+                nodeElement.style.zIndex = 1000;
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+
+                const x = e.clientX - offsetX - mindmapContainer.getBoundingClientRect().left;
+                const y = e.clientY - offsetY - mindmapContainer.getBoundingClientRect().top;
+
+                nodeElement.style.left = `${x}px`;
+                nodeElement.style.top = `${y}px`;
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                nodeElement.style.zIndex = '';
+            });
+
+            mindmapContainer.appendChild(nodeElement);
+        });
+
+        // Note selection functionality
+        const noteItems = document.querySelectorAll('.note-item');
+        const noteEditor = document.querySelector('.note-editor');
+        const mindmapCanvas = document.querySelector('.mindmap-canvas');
+
+        noteItems.forEach(item => {
+            item.addEventListener('click', () => {
+                noteItems.forEach(note => note.classList.remove('active'));
+                item.classList.add('active');
+
+                // For demonstration purposes, show editor on mobile
+                if (window.innerWidth < 992) {
+                    mindmapCanvas.style.display = 'none';
+                    noteEditor.style.display = 'flex';
+                }
+            });
+        });
+
+        // Responsive behavior - toggle between mind map and note editor
+        const handleResize = () => {
+            if (window.innerWidth >= 992) {
+                mindmapCanvas.style.display = 'block';
+                noteEditor.style.display = 'flex';
+            } else {
+                mindmapCanvas.style.display = 'block';
+                noteEditor.style.display = 'none';
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Initial call
+    </script>
+</body>
+
+</html>
